@@ -9,118 +9,33 @@ const easeOut = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
 
 function makeStudent(shirtHex: number, skinHex: number, pantsHex: number): THREE.Group {
   const g = new THREE.Group();
-  const shirt = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.85 });
-  const skin = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.65 });
+  const shirt = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.8 });
+  const skin = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.6 });
   const pants = new THREE.MeshStandardMaterial({ color: pantsHex, roughness: 0.9 });
-  const hair = new THREE.MeshStandardMaterial({ color: 0x1e1915, roughness: 0.9 });
-  const bagMat = new THREE.MeshStandardMaterial({ color: 0x2f3640, roughness: 0.8 });
+  const hair = new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.9 });
 
-  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.16), pants);
-  leftLeg.position.set(-0.1, 0.36, 0);
-  const rightLeg = leftLeg.clone();
-  rightLeg.position.x = 0.1;
+  const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.16), pants);
+  lLeg.position.set(-0.1, 0.36, 0);
+  const rLeg = lLeg.clone();
+  rLeg.position.x = 0.1;
 
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.24), shirt);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.24), shirt);
   torso.position.y = 1.0;
 
-  const bag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.38, 0.14), bagMat);
-  bag.position.set(0, 1.0, -0.18);
-
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16), skin);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 20), skin);
   head.position.y = 1.48;
-  const hairCap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.178, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+  const cap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.54),
     hair
   );
-  hairCap.position.y = 1.5;
+  cap.position.y = 1.5;
 
-  [leftLeg, rightLeg, torso, bag, head, hairCap].forEach((m) => {
+  [lLeg, rLeg, torso, head, cap].forEach((m) => {
     m.castShadow = true;
     m.receiveShadow = true;
     g.add(m);
   });
   return g;
-}
-
-function makeTree(x: number, z: number, scale = 1): THREE.Group {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.24, 2.2, 10),
-    new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.95 })
-  );
-  trunk.position.y = 1.1;
-  trunk.castShadow = true;
-  g.add(trunk);
-
-  const leafShades = [0x355e3b, 0x3e6b43, 0x4f7942];
-  const offsets = [
-    [0, 2.7, 0, 1.1],
-    [0.65, 2.35, 0.35, 0.78],
-    [-0.6, 2.45, -0.3, 0.82],
-    [0.15, 3.25, -0.25, 0.72],
-  ];
-  offsets.forEach(([ox, oy, oz, r], i) => {
-    const c = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(r, 2),
-      new THREE.MeshStandardMaterial({ color: leafShades[i % 3], roughness: 0.85 })
-    );
-    c.position.set(ox, oy, oz);
-    c.castShadow = true;
-    c.receiveShadow = true;
-    g.add(c);
-  });
-  g.position.set(x, 0, z);
-  g.scale.setScalar(scale);
-  return g;
-}
-
-function makeBus(x: number, z: number): THREE.Group {
-  const bus = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(5.6, 2.0, 2.1),
-    new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.42, metalness: 0.15 })
-  );
-  body.position.y = 1.45;
-  body.castShadow = true;
-  body.receiveShadow = true;
-  bus.add(body);
-
-  const stripe = new THREE.Mesh(
-    new THREE.BoxGeometry(5.64, 0.24, 2.14),
-    new THREE.MeshStandardMaterial({ color: 0x1b365d, roughness: 0.5 })
-  );
-  stripe.position.y = 0.9;
-  bus.add(stripe);
-
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x203547,
-    roughness: 0.08,
-    metalness: 0.2,
-    clearcoat: 1,
-  });
-  for (let i = -2; i <= 2; i++) {
-    const w = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.65, 2.15), glassMat);
-    w.position.set(i * 1.0, 1.82, 0);
-    bus.add(w);
-  }
-
-  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.9 });
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, metalness: 0.7, roughness: 0.3 });
-  [-1.7, 1.7].forEach((wx) => {
-    [-1.08, 1.08].forEach((wz) => {
-      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.3, 18), wheelMat);
-      tire.rotation.x = Math.PI / 2;
-      tire.position.set(wx, 0.46, wz);
-      tire.castShadow = true;
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.32, 12), rimMat);
-      rim.rotation.x = Math.PI / 2;
-      rim.position.set(wx, 0.46, wz);
-      bus.add(tire, rim);
-    });
-  });
-
-  bus.position.set(x, 0, z);
-  return bus;
 }
 
 export const UniversityScene: React.FC = () => {
@@ -132,402 +47,393 @@ export const UniversityScene: React.FC = () => {
   const engine = useMemo(() => {
     const pbr = createPBRSet();
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xcde2f2);
-    scene.fog = new THREE.Fog(0xd8e5ef, 42, 130);
+    scene.background = new THREE.Color(0x1b2430);
+    scene.fog = new THREE.Fog(0x1b2430, 38, 90);
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.2, 220);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.2, 160);
 
-    // Golden-hour lighting
-    const hemi = new THREE.HemisphereLight(0xdceeff, 0x7b6a56, 0.95);
+    // Rich AC-Style Directional Warm Sun + Low Ambient Contrast
+    const hemi = new THREE.HemisphereLight(0xffe9c7, 0x3b2f26, 0.48);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff0d4, 2.6);
-    sun.position.set(22, 34, 26);
+    const sun = new THREE.DirectionalLight(0xffebd0, 2.8);
+    sun.position.set(14, 18, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.near = 5;
-    sun.shadow.camera.far = 110;
-    sun.shadow.camera.left = -35;
-    sun.shadow.camera.right = 35;
-    sun.shadow.camera.top = 35;
-    sun.shadow.camera.bottom = -35;
-    sun.shadow.bias = -0.0005;
+    sun.shadow.camera.near = 2;
+    sun.shadow.camera.far = 70;
+    sun.shadow.camera.left = -16;
+    sun.shadow.camera.right = 16;
+    sun.shadow.camera.top = 18;
+    sun.shadow.camera.bottom = -12;
+    sun.shadow.bias = -0.0006;
     scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0xaad0ff, 0.7);
-    rim.position.set(-20, 14, -18);
-    scene.add(rim);
+    const coolFill = new THREE.DirectionalLight(0x9bd0ff, 0.65);
+    coolFill.position.set(10, 6, 8);
+    scene.add(coolFill);
 
-    // Ground
-    const grass = new THREE.Mesh(
-      new THREE.PlaneGeometry(140, 140),
-      new THREE.MeshStandardMaterial({ map: pbr.grassMap, roughness: 0.95 })
-    );
-    grass.rotation.x = -Math.PI / 2;
-    grass.receiveShadow = true;
-    scene.add(grass);
-
-    // Asphalt road + concrete curbs
-    const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(7.2, 110),
-      new THREE.MeshStandardMaterial({
-        map: pbr.asphaltMap,
-        bumpMap: pbr.asphaltBump,
-        bumpScale: 0.04,
-        roughness: 0.88,
-      })
-    );
-    road.rotation.x = -Math.PI / 2;
-    road.position.set(0, 0.02, 18);
-    road.receiveShadow = true;
-    scene.add(road);
-
-    const plaza = new THREE.Mesh(
-      new THREE.BoxGeometry(34, 0.14, 26),
-      new THREE.MeshStandardMaterial({
-        map: pbr.stuccoMap,
-        bumpMap: pbr.stuccoBump,
-        bumpScale: 0.02,
-        roughness: 0.85,
-      })
-    );
-    plaza.position.set(0, 0.07, -4);
-    plaza.receiveShadow = true;
-    scene.add(plaza);
-
-    // Shared PBR Materials
-    const stuccoMat = new THREE.MeshStandardMaterial({
-      map: pbr.stuccoMap,
-      bumpMap: pbr.stuccoBump,
-      bumpScale: 0.05,
-      roughness: 0.82,
-    });
+    // Materials
     const brickMat = new THREE.MeshStandardMaterial({
       map: pbr.brickMap,
       bumpMap: pbr.brickBump,
       bumpScale: 0.08,
       roughness: 0.88,
     });
-    const darkMetal = new THREE.MeshStandardMaterial({
-      color: 0x2c333c,
-      metalness: 0.6,
-      roughness: 0.35,
+    const plasterMat = new THREE.MeshStandardMaterial({
+      map: pbr.plasterMap,
+      bumpMap: pbr.plasterBump,
+      bumpScale: 0.05,
+      roughness: 0.82,
+    });
+    const woodMat = new THREE.MeshStandardMaterial({
+      map: pbr.woodMap,
+      bumpMap: pbr.woodBump,
+      bumpScale: 0.04,
+      roughness: 0.72,
+    });
+    const metalMat = new THREE.MeshStandardMaterial({
+      color: 0x323942,
+      metalness: 0.72,
+      roughness: 0.28,
+    });
+    const copperMat = new THREE.MeshStandardMaterial({
+      color: 0xc86d3b,
+      metalness: 0.9,
+      roughness: 0.22,
     });
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x99c8e8,
+      color: 0x99d0f2,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.38,
       roughness: 0.08,
-      metalness: 0.12,
+      metalness: 0.15,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
     });
 
-    // === SHOT 1: TINY COLLEGE ===
-    const tinyCollege = new THREE.Group();
-    const tinyBody = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.6, 5.2), stuccoMat);
-    tinyBody.position.y = 1.94;
-    tinyBody.castShadow = true;
-    tinyBody.receiveShadow = true;
-    tinyCollege.add(tinyBody);
-
-    const tinyRoof = new THREE.Mesh(
-      new THREE.ConeGeometry(5.8, 2.2, 4),
-      new THREE.MeshStandardMaterial({
-        map: pbr.tileRoofMap,
-        bumpMap: pbr.tileRoofBump,
-        bumpScale: 0.08,
-        roughness: 0.78,
-      })
+    // Dark ground stage + wood plinth
+    const stageFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(80, 80),
+      new THREE.MeshStandardMaterial({ color: 0x202731, roughness: 0.95 })
     );
-    tinyRoof.rotation.y = Math.PI / 4;
-    tinyRoof.position.y = 4.82;
-    tinyRoof.castShadow = true;
-    tinyCollege.add(tinyRoof);
+    stageFloor.rotation.x = -Math.PI / 2;
+    stageFloor.position.y = -0.15;
+    stageFloor.receiveShadow = true;
+    scene.add(stageFloor);
 
-    const tinySign = new THREE.Mesh(
-      new THREE.BoxGeometry(4.2, 0.9, 0.16),
-      new THREE.MeshStandardMaterial({
-        map: pbr.signTexture("TINY COLLEGE", "#1e293b", "#f8fafc", "#d4af37"),
-        roughness: 0.4,
-      })
-    );
-    tinySign.position.set(0, 3.1, 2.68);
-    tinyCollege.add(tinySign);
+    // =====================================================
+    // STAGE A: SHOT 1 + SHOT 3 (AC-STYLE BRICK CUTAWAY ROOM)
+    // =====================================================
+    const cutaway = new THREE.Group();
 
-    const tinyDoor = new THREE.Mesh(
-      new THREE.BoxGeometry(1.5, 2.2, 0.16),
-      new THREE.MeshStandardMaterial({ map: pbr.woodMap, roughness: 0.7 })
-    );
-    tinyDoor.position.set(0, 1.15, 2.62);
-    tinyCollege.add(tinyDoor);
-    tinyCollege.position.set(0, 0, -4);
-    scene.add(tinyCollege);
-
-    // === SHOT 2: 5-FLOOR ACADEMIC BLOCK ===
-    const academicBlock = new THREE.Group();
-    const floors: THREE.Group[] = [];
-    for (let f = 0; f < 5; f++) {
-      const fl = new THREE.Group();
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(16, 2.6, 8.6), stuccoMat);
-      slab.castShadow = true;
-      slab.receiveShadow = true;
-      fl.add(slab);
-
-      const ledge = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.24, 9.2), brickMat);
-      ledge.position.y = -1.2;
-      ledge.castShadow = true;
-      fl.add(ledge);
-
-      const chajja = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.16, 0.9), darkMetal);
-      chajja.position.set(0, 0.95, 4.6);
-      fl.add(chajja);
-
-      for (let w = -3; w <= 3; w++) {
-        const frameM = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.35, 0.16), darkMetal);
-        frameM.position.set(w * 2.1, 0.1, 4.32);
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.15, 0.2), glassMat);
-        pane.position.set(w * 2.1, 0.1, 4.34);
-        fl.add(frameM, pane);
-      }
-      fl.position.y = 1.44 + f * 2.62;
-      fl.visible = false;
-      floors.push(fl);
-      academicBlock.add(fl);
-    }
-
-    const acadSign = new THREE.Mesh(
-      new THREE.BoxGeometry(8.2, 1.3, 0.25),
-      new THREE.MeshStandardMaterial({
-        map: pbr.signTexture("ACADEMIC BLOCK", "#1b365d", "#ffffff", "#e0a92b"),
-        roughness: 0.35,
-      })
-    );
-    acadSign.position.set(0, 14.3, 4.2);
-    academicBlock.add(acadSign);
-    academicBlock.position.set(0, 0, -6.5);
-    scene.add(academicBlock);
-
-    // === SHOT 3: GLASS LIBRARY + SPLIT CLASSROOM/PRINCIPAL CABIN ===
-    const campusExtras = new THREE.Group();
-
-    // Glass Library (Left)
-    const lib = new THREE.Group();
-    const libFrame = new THREE.Mesh(new THREE.BoxGeometry(7.6, 5.4, 6.6), darkMetal);
-    libFrame.position.y = 2.8;
-    libFrame.visible = false;
-    const libGlass = new THREE.Mesh(new THREE.BoxGeometry(7.4, 5.2, 6.4), glassMat);
-    libGlass.position.y = 2.8;
-    lib.add(libGlass);
-    // Bookshelves visible inside!
-    for (let s = -2; s <= 2; s++) {
-      const shelf = new THREE.Mesh(
-        new THREE.BoxGeometry(0.6, 3.8, 4.4),
-        new THREE.MeshStandardMaterial({ map: pbr.woodMap, roughness: 0.75 })
-      );
-      shelf.position.set(s * 1.25, 2.0, -0.4);
-      lib.add(shelf);
-    }
-    const libRoof = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.45, 7.0), darkMetal);
-    libRoof.position.y = 5.55;
-    libRoof.castShadow = true;
-    lib.add(libRoof);
-    const libSign = new THREE.Mesh(
-      new THREE.BoxGeometry(6.2, 1.0, 0.2),
-      new THREE.MeshStandardMaterial({
-        map: pbr.signTexture("GLASS LIBRARY", "#0f3d5e", "#e0f2fe", "#7dd3fc"),
-      })
-    );
-    libSign.position.set(0, 6.1, 3.3);
-    lib.add(libSign);
-    lib.position.set(-12.5, 0, -3.5);
-    campusExtras.add(lib);
-
-    // Split Classroom (38°C Fan) vs Principal Cabin (16°C AC)
-    const splitBox = new THREE.Group();
-    const roomFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(10.8, 0.25, 4.4),
-      new THREE.MeshStandardMaterial({ map: pbr.woodMap, roughness: 0.75 })
-    );
-    roomFloor.position.y = 0.2;
+    // Wood floor slab
+    const roomFloor = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.3, 4.4), woodMat);
+    roomFloor.position.y = 0;
     roomFloor.receiveShadow = true;
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(10.8, 4.2, 0.28), stuccoMat);
-    backWall.position.set(0, 2.2, -2.0);
-    const divider = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.2, 4.4), brickMat);
-    divider.position.set(0, 2.2, 0);
-    const ceiling = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.26, 4.6), darkMetal);
-    ceiling.position.set(0, 4.3, 0);
-    splitBox.add(roomFloor, backWall, divider, ceiling);
+    cutaway.add(roomFloor);
 
-    // Fan (left classroom)
+    // Back cream plaster wall (Left = warm classroom, Right = cool principal)
+    const leftBack = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.6, 0.28), plasterMat);
+    leftBack.position.set(-2.2, 2.4, -2.0);
+    leftBack.receiveShadow = true;
+    const rightBack = new THREE.Mesh(
+      new THREE.BoxGeometry(4.2, 4.6, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0xdbe9f4, roughness: 0.65 })
+    );
+    rightBack.position.set(2.2, 2.4, -2.0);
+    rightBack.receiveShadow = true;
+    cutaway.add(leftBack, rightBack);
+
+    // Iconic Center Exposed Red Brick Column (Split AC homage!)
+    const dividerWall = new THREE.Mesh(new THREE.BoxGeometry(0.62, 4.9, 4.4), brickMat);
+    dividerWall.position.set(0, 2.45, 0);
+    dividerWall.castShadow = true;
+    dividerWall.receiveShadow = true;
+    cutaway.add(dividerWall);
+
+    // Top slab
+    const ceiling = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.28, 4.6), metalMat);
+    ceiling.position.set(0, 4.82, 0);
+    ceiling.castShadow = true;
+    cutaway.add(ceiling);
+
+    // Classroom (LEFT): Chalkboard + wooden bench + ceiling fan
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(2.7, 1.35, 0.08),
+      new THREE.MeshStandardMaterial({ map: pbr.boardMap, roughness: 0.85 })
+    );
+    board.position.set(-2.2, 2.55, -1.82);
+    cutaway.add(board);
+
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 0.8), woodMat);
+    bench.position.set(-2.2, 0.45, 0.2);
+    bench.castShadow = true;
+    cutaway.add(bench);
+
     const fanHub = new THREE.Group();
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 12), metalMat);
+    rod.position.y = 0.3;
+    fanHub.add(rod);
     for (let i = 0; i < 3; i++) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.22), darkMetal);
-      blade.rotation.y = (i * Math.PI * 2) / 3;
-      blade.position.set(Math.cos((i * Math.PI * 2) / 3) * 0.75, 0, -Math.sin((i * Math.PI * 2) / 3) * 0.75);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.04, 0.18), metalMat);
+      const ang = (i * Math.PI * 2) / 3;
+      blade.rotation.y = ang;
+      blade.position.set(Math.cos(ang) * 0.62, 0, -Math.sin(ang) * 0.62);
       fanHub.add(blade);
     }
-    fanHub.position.set(-2.7, 3.7, 0);
-    splitBox.add(fanHub);
+    fanHub.position.set(-2.2, 4.0, -0.2);
+    cutaway.add(fanHub);
 
-    // Wooden bench in classroom
-    const bench = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 0.55, 0.9),
-      new THREE.MeshStandardMaterial({ map: pbr.woodMap, roughness: 0.7 })
-    );
-    bench.position.set(-2.7, 0.6, 0.3);
-    bench.castShadow = true;
-    splitBox.add(bench);
-
-    // AC Indoor + Outdoor Unit (right Principal Cabin)
+    // Principal Cabin (RIGHT): Split AC + Copper Pipes + Outdoor Unit + Desk + Chair
     const acIndoor = new THREE.Mesh(
-      new THREE.BoxGeometry(2.1, 0.55, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3 })
+      new THREE.BoxGeometry(2.1, 0.54, 0.45),
+      new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.25, metalness: 0.1 })
     );
-    acIndoor.position.set(2.7, 3.3, -1.65);
-    const acOutdoor = new THREE.Mesh(
-      new THREE.BoxGeometry(1.3, 1.0, 0.65),
-      new THREE.MeshStandardMaterial({ color: 0xd4d8dd, roughness: 0.45, metalness: 0.35 })
-    );
-    acOutdoor.position.set(6.05, 2.5, -0.5);
-    const cabinSign = new THREE.Mesh(
-      new THREE.BoxGeometry(4.4, 0.85, 0.16),
+    acIndoor.position.set(1.9, 3.85, -1.62);
+    acIndoor.castShadow = true;
+    cutaway.add(acIndoor);
+
+    const acLed = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.18, 0.02),
       new THREE.MeshStandardMaterial({
-        map: pbr.signTexture("PRINCIPAL • 16°C AC", "#0c4a6e", "#7dd3fc", "#38bdf8"),
+        map: pbr.signTexture("16°C", "#082f49", "#7dd3fc", "#0284c7"),
+        emissive: new THREE.Color(0x0284c7),
+        emissiveIntensity: 0.7,
       })
     );
-    cabinSign.position.set(2.7, 4.7, 2.1);
-    const classSign = new THREE.Mesh(
-      new THREE.BoxGeometry(4.4, 0.85, 0.16),
+    acLed.position.set(2.55, 3.85, -1.38);
+    cutaway.add(acLed);
+
+    // Copper refrigerant pipe passing straight through brick divider to outdoor unit
+    const pipeCurve = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.2, 16), copperMat);
+    pipeCurve.rotation.z = Math.PI / 2;
+    pipeCurve.position.set(3.45, 3.6, -1.2);
+    cutaway.add(pipeCurve);
+
+    // Outdoor AC compressor unit mounted on right exterior
+    const outdoor = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 0.92, 0.62),
+      new THREE.MeshStandardMaterial({ color: 0xd0d6de, roughness: 0.4, metalness: 0.45 })
+    );
+    outdoor.position.set(5.1, 3.1, -1.1);
+    outdoor.castShadow = true;
+    const outFan = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.32, 0.06, 20),
+      metalMat
+    );
+    outFan.rotation.x = Math.PI / 2;
+    outFan.position.set(5.1, 3.1, -0.77);
+    cutaway.add(outdoor, outFan);
+
+    // Subtle cold mist streaks blowing down from AC
+    const mistGroup = new THREE.Group();
+    const mistMat = new THREE.MeshBasicMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.28,
+    });
+    for (let i = 0; i < 6; i++) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.35, 0.04), mistMat);
+      s.position.set(1.15 + i * 0.28, 2.85, -1.3);
+      mistGroup.add(s);
+    }
+    cutaway.add(mistGroup);
+
+    // Principal glass desk + leather chair
+    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1.0), glassMat);
+    deskTop.position.set(2.2, 1.0, 0.1);
+    const chair = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 1.45, 0.35),
+      new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.45 })
+    );
+    chair.position.set(2.2, 0.9, -0.7);
+    chair.castShadow = true;
+    cutaway.add(deskTop, chair);
+
+    // Crisp mounted signs
+    const leftSign = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.72, 0.12),
       new THREE.MeshStandardMaterial({
         map: pbr.signTexture("CLASS • 38°C FAN", "#7c2d12", "#fed7aa", "#fb923c"),
       })
     );
-    classSign.position.set(-2.7, 4.7, 2.1);
-    splitBox.add(acIndoor, acOutdoor, cabinSign, classSign);
-    splitBox.position.set(0, 0, 2.5);
-    campusExtras.add(splitBox);
-
-    // Auditorium (Right)
-    const audi = new THREE.Mesh(new THREE.BoxGeometry(9.2, 6.2, 7.6), brickMat);
-    audi.position.set(13.2, 3.1, -3.5);
-    audi.castShadow = true;
-    const audiSign = new THREE.Mesh(
-      new THREE.BoxGeometry(6.4, 1.1, 0.2),
+    leftSign.position.set(-2.2, 5.4, 1.9);
+    const rightSign = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.72, 0.12),
       new THREE.MeshStandardMaterial({
-        map: pbr.signTexture("AUDITORIUM", "#4c1d95", "#f5f3ff", "#c4b5fd"),
+        map: pbr.signTexture("PRINCIPAL • 16°C AC", "#0c4a6e", "#bae6fd", "#38bdf8"),
       })
     );
-    audiSign.position.set(13.2, 6.8, 0.4);
-    campusExtras.add(audi, audiSign);
+    rightSign.position.set(2.2, 5.4, 1.9);
+    cutaway.add(leftSign, rightSign);
+    scene.add(cutaway);
 
-    scene.add(campusExtras);
+    // =====================================================
+    // STAGE B: SHOT 2 (5-FLOOR ACADEMIC BLOCK + FAIL FX)
+    // =====================================================
+    const blockGroup = new THREE.Group();
+    const floors: THREE.Group[] = [];
+    for (let f = 0; f < 5; f++) {
+      const fl = new THREE.Group();
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.0, 4.4), plasterMat);
+      slab.castShadow = true;
+      slab.receiveShadow = true;
+      fl.add(slab);
 
-    // === SHOT 4: BRICK GATE ARCH + BUSES ===
-    const gate = new THREE.Group();
-    const pLeft = new THREE.Mesh(new THREE.BoxGeometry(1.9, 6.6, 1.9), brickMat);
-    pLeft.position.set(-5.2, 3.3, 13.5);
-    pLeft.castShadow = true;
-    const pRight = pLeft.clone();
-    pRight.position.x = 5.2;
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(13.2, 1.6, 2.2), stuccoMat);
-    beam.position.set(0, 6.8, 13.5);
-    beam.castShadow = true;
-    const gateSign = new THREE.Mesh(
-      new THREE.BoxGeometry(9.2, 1.3, 0.22),
-      new THREE.MeshStandardMaterial({
-        map: pbr.signTexture("MEGA UNIVERSITY", "#1b365d", "#ffffff", "#e0a92b"),
-      })
-    );
-    gateSign.position.set(0, 6.8, 14.65);
-    gate.add(pLeft, pRight, beam, gateSign);
-    scene.add(gate);
+      const ledge = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.22, 4.7), brickMat);
+      ledge.position.y = -0.92;
+      fl.add(ledge);
 
-    const bus1 = makeBus(-1.8, 22);
-    const bus2 = makeBus(1.8, 30);
-    scene.add(bus1, bus2);
-
-    // Trees around campus
-    scene.add(
-      makeTree(-10, 6, 1.05),
-      makeTree(10, 6, 1.1),
-      makeTree(-11.5, 13, 0.95),
-      makeTree(11.5, 13, 1.0),
-      makeTree(-18, -8, 1.3),
-      makeTree(18, -8, 1.25)
-    );
-
-    // Grounded Student Crowd
-    const shirts = [0x3b5978, 0x6b705c, 0x8b4a4a, 0x5d6d7e, 0x9c6644, 0x3d5a80];
-    const skins = [0xc68642, 0xb5743c, 0xd49a6a];
-    const crowd: THREE.Group[] = [];
-    for (let i = 0; i < 65; i++) {
-      const s = makeStudent(shirts[i % shirts.length], skins[i % skins.length], i % 2 === 0 ? 0x26292e : 0x364152);
-      const col = (i % 10) - 4.5;
-      const row = Math.floor(i / 10);
-      s.position.set(col * 1.45 + Math.sin(i * 2.1) * 0.25, 0, 5.5 + row * 1.35 + Math.cos(i * 1.7) * 0.2);
-      s.rotation.y = Math.PI;
-      crowd.push(s);
-      scene.add(s);
+      for (let w = -1.5; w <= 1.5; w += 1) {
+        const frameM = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.1, 0.14), metalMat);
+        frameM.position.set(w * 1.9, 0.08, 2.22);
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.92, 0.18), glassMat);
+        pane.position.set(w * 1.9, 0.08, 2.24);
+        fl.add(frameM, pane);
+      }
+      fl.position.y = 1.0 + f * 2.02;
+      floors.push(fl);
+      blockGroup.add(fl);
     }
+    const acadSign = new THREE.Mesh(
+      new THREE.BoxGeometry(6.8, 1.15, 0.2),
+      new THREE.MeshStandardMaterial({
+        map: pbr.signTexture("ACADEMIC BLOCK", "#1b365d", "#ffffff", "#e0a92b"),
+      })
+    );
+    acadSign.position.set(0, 10.95, 2.15);
+    blockGroup.add(acadSign);
+    scene.add(blockGroup);
 
-    // Falling FAIL Sheets + Gold Rupee Coins (Shot 2)
+    // Front-facing FAIL! sheets & gold coins (never mirrored!)
     const fxGroup = new THREE.Group();
-    const failGeo = new THREE.PlaneGeometry(1.4, 1.8);
+    const fails: THREE.Mesh[] = [];
     const failMat = new THREE.MeshStandardMaterial({
       map: pbr.failSheetMap,
-      side: THREE.DoubleSide,
-      roughness: 0.7,
+      roughness: 0.65,
     });
-    const fails: THREE.Mesh[] = [];
-    for (let i = 0; i < 16; i++) {
-      const m = new THREE.Mesh(failGeo, failMat);
+    for (let i = 0; i < 12; i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.55), failMat);
       fails.push(m);
       fxGroup.add(m);
     }
-    const coinGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.14, 24);
+    const coins: THREE.Mesh[] = [];
     const coinMat = new THREE.MeshStandardMaterial({
       map: pbr.coinMap,
-      metalness: 0.85,
-      roughness: 0.22,
+      metalness: 0.88,
+      roughness: 0.2,
     });
-    const coins: THREE.Mesh[] = [];
-    for (let i = 0; i < 20; i++) {
-      const m = new THREE.Mesh(coinGeo, coinMat);
+    for (let i = 0; i < 16; i++) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 24), coinMat);
       m.rotation.x = Math.PI / 2;
       coins.push(m);
       fxGroup.add(m);
     }
     scene.add(fxGroup);
 
-    // Hero Graduate with TC Card (Shot 5)
-    const hero = makeStudent(0x181c24, 0xc68642, 0x181c24);
-    hero.scale.setScalar(1.35);
-    const tcMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.15, 1.55),
-      new THREE.MeshStandardMaterial({ map: pbr.tcCardMap, side: THREE.DoubleSide, roughness: 0.4 })
+    // =====================================================
+    // STAGE C: SHOT 4 & SHOT 5 (GATE + ROAD + BUS + HERO)
+    // =====================================================
+    const gateGroup = new THREE.Group();
+    const grassPatch = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 16),
+      new THREE.MeshStandardMaterial({ map: pbr.grassMap, roughness: 0.95 })
     );
-    tcMesh.position.set(0.7, 1.35, 0.38);
+    grassPatch.rotation.x = -Math.PI / 2;
+    grassPatch.position.set(0, -0.05, -2);
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 3.6),
+      new THREE.MeshStandardMaterial({ map: pbr.asphaltMap, roughness: 0.9 })
+    );
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0, 5.2);
+    road.receiveShadow = true;
+
+    const pLeft = new THREE.Mesh(new THREE.BoxGeometry(1.4, 5.2, 1.4), brickMat);
+    pLeft.position.set(-3.4, 2.6, 0.8);
+    pLeft.castShadow = true;
+    const pRight = pLeft.clone();
+    pRight.position.x = 3.4;
+    const archBeam = new THREE.Mesh(new THREE.BoxGeometry(8.6, 1.25, 1.65), plasterMat);
+    archBeam.position.set(0, 5.4, 0.8);
+    archBeam.castShadow = true;
+    const gateSign = new THREE.Mesh(
+      new THREE.BoxGeometry(7.6, 1.05, 0.2),
+      new THREE.MeshStandardMaterial({
+        map: pbr.signTexture("MEGA UNIVERSITY", "#1b365d", "#ffffff", "#e0a92b"),
+      })
+    );
+    gateSign.position.set(0, 5.4, 1.68);
+    gateGroup.add(grassPatch, road, pLeft, pRight, archBeam, gateSign);
+
+    // Clean foreground College Bus (only in Shot 4!)
+    const bus = new THREE.Group();
+    const bBody = new THREE.Mesh(
+      new THREE.BoxGeometry(4.4, 1.7, 1.7),
+      new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.4, metalness: 0.15 })
+    );
+    bBody.position.y = 1.25;
+    bBody.castShadow = true;
+    bus.add(bBody);
+    for (let i = -1.5; i <= 1.5; i++) {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.56, 1.76), glassMat);
+      win.position.set(i * 0.95, 1.55, 0);
+      bus.add(win);
+    }
+    const wMat = new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.9 });
+    [-1.3, 1.3].forEach((wx) => {
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 1.85, 16), wMat);
+      tire.rotation.x = Math.PI / 2;
+      tire.position.set(wx, 0.38, 0);
+      bus.add(tire);
+    });
+    bus.position.set(-2, 0, 5.2);
+    gateGroup.add(bus);
+    scene.add(gateGroup);
+
+    // Grounded student crowd (Shot 1 only — neat courtyard rows)
+    const crowdGroup = new THREE.Group();
+    const shirts = [0x3b5978, 0x6b705c, 0x8b4a4a, 0x5d6d7e, 0x9c6644];
+    const skins = [0xc68642, 0xb5743c, 0xd49a6a];
+    for (let i = 0; i < 24; i++) {
+      const st = makeStudent(shirts[i % 5], skins[i % 3], 0x262b33);
+      const col = (i % 6) - 2.5;
+      const row = Math.floor(i / 6);
+      st.position.set(col * 1.35, 0.15, 3.2 + row * 1.15);
+      st.rotation.y = Math.PI;
+      crowdGroup.add(st);
+    }
+    scene.add(crowdGroup);
+
+    // Hero Graduate with crisp TC Card (Shot 5 — zero bus blocking!)
+    const hero = makeStudent(0x161a20, 0xc68642, 0x161a20);
+    hero.scale.setScalar(1.3);
+    const tcMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.45, 1.9),
+      new THREE.MeshStandardMaterial({ map: pbr.tcCardMap, roughness: 0.4 })
+    );
+    tcMesh.position.set(0.85, 1.4, 0.45);
     hero.add(tcMesh);
-    hero.visible = false;
+    hero.position.set(-0.2, 0, 2.2);
     scene.add(hero);
 
     return {
       scene,
       camera,
-      tinyCollege,
-      academicBlock,
-      floors,
-      campusExtras,
-      splitBox,
+      cutaway,
+      leftSign,
+      rightSign,
       fanHub,
-      gate,
-      bus1,
-      bus2,
-      crowd,
+      mistGroup,
+      blockGroup,
+      floors,
+      acadSign,
       fxGroup,
       fails,
       coins,
+      gateGroup,
+      bus,
+      crowdGroup,
       hero,
     };
   }, [width, height]);
@@ -541,20 +447,17 @@ export const UniversityScene: React.FC = () => {
       canvas,
       antialias: true,
       preserveDrawingBuffer: true,
-      powerPreference: "high-performance",
     });
     renderer.setSize(width, height, false);
     renderer.setPixelRatio(1);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-
     const pmrem = new THREE.PMREMGenerator(renderer);
     engine.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     rendererRef.current = renderer;
-
     return () => {
       pmrem.dispose();
       renderer.dispose();
@@ -568,148 +471,139 @@ export const UniversityScene: React.FC = () => {
     const {
       scene,
       camera,
-      tinyCollege,
-      academicBlock,
-      floors,
-      campusExtras,
-      splitBox,
+      cutaway,
+      leftSign,
+      rightSign,
       fanHub,
-      gate,
-      bus1,
-      bus2,
-      crowd,
+      mistGroup,
+      blockGroup,
+      floors,
+      acadSign,
       fxGroup,
       fails,
       coins,
+      gateGroup,
+      bus,
+      crowdGroup,
       hero,
     } = engine;
 
-    // Reset visibility by shot
     const s1 = t < 16.5;
     const s2 = t >= 16.5 && t < 33.5;
     const s3 = t >= 33.5 && t < 47.0;
     const s4 = t >= 47.0 && t < 60.5;
     const s5 = t >= 60.5;
 
-    tinyCollege.visible = s1;
-    academicBlock.visible = !s1;
-    floors.forEach((fl, idx) => {
-      const p = clamp01((t - (19.0 + idx * 2.1)) / 1.4);
-      fl.visible = !s1 && (s3 || s4 || s5 || p > 0.01);
-      const scaleY = s2 ? easeOut(p) : 1;
-      fl.scale.set(1, Math.max(0.01, scaleY), 1);
+    cutaway.visible = s1 || s3;
+    leftSign.visible = s3;
+    rightSign.visible = s3;
+    fanHub.rotation.y = t * 15;
+    mistGroup.visible = s3;
+    mistGroup.position.y = -((t * 0.6) % 0.45);
+
+    crowdGroup.visible = s1;
+    crowdGroup.children.forEach((st, i) => {
+      st.visible = i < Math.floor(4 + easeOut(t / 12) * 20);
     });
 
-    campusExtras.visible = s3 || s4 || s5;
-    splitBox.visible = s3;
-    fanHub.rotation.y = t * 14;
-    gate.visible = s4 || s5;
-    bus1.visible = s4 || s5;
-    bus2.visible = s4 || s5;
-    bus1.position.z = s4 ? 26 - (t - 47) * 1.1 : 17;
-    bus2.position.z = s4 ? 33 - (t - 47) * 0.85 : 22;
-
-    // Crowd motion
-    crowd.forEach((st, i) => {
-      const showLimit = s1 ? Math.floor(8 + easeOut(t / 12) * 57) : 65;
-      st.visible = !s3 && !s5 && i < showLimit;
-      st.position.y = Math.abs(Math.sin(t * 4.2 + i)) * 0.08;
-    });
-
-    // FX Sheets & Coins (Shot 2)
+    blockGroup.visible = s2;
     fxGroup.visible = s2;
     if (s2) {
       const lt = t - 16.5;
+      floors.forEach((fl, idx) => {
+        const p = clamp01((lt - idx * 2.1) / 1.5);
+        fl.visible = p > 0.01;
+        fl.scale.set(1, Math.max(0.01, easeOut(p)), 1);
+      });
+      acadSign.visible = lt > 8.5;
+
       fails.forEach((f, i) => {
-        const y = 16 - ((lt * 3.8 + i * 1.7) % 15);
-        f.position.set(Math.sin(i * 3.1) * 6.5, y, 2.5 + Math.cos(i * 2.4) * 2.5);
-        f.rotation.set(lt * 1.4 + i, lt * 0.9, i * 0.4);
+        const y = 13.5 - ((lt * 3.1 + i * 1.4) % 13);
+        f.position.set(Math.sin(i * 2.7) * 3.8, y, 4.2 + (i % 3) * 0.4);
+        f.rotation.set(0, 0, Math.sin(lt * 1.8 + i) * 0.25); // NEVER mirrored!
       });
       coins.forEach((c, i) => {
-        const y = 18 - ((lt * 4.5 + i * 1.4) % 17);
-        c.position.set(Math.cos(i * 2.2) * 7.2, y, 1.5 + Math.sin(i * 1.9) * 2.8);
-        c.rotation.z = lt * 3.5 + i;
+        const y = 14.5 - ((lt * 3.9 + i * 1.1) % 14);
+        c.position.set(Math.cos(i * 2.1) * 4.2, y, 4.8 + (i % 2) * 0.4);
+        c.rotation.z = lt * 3.8 + i;
       });
     }
 
-    // Hero Graduate (Shot 5)
+    gateGroup.visible = s4 || s5;
+    bus.visible = s4;
+    if (s4) {
+      bus.position.x = -7.5 + ((t - 47.0) / 13.5) * 15.0;
+    }
+
     hero.visible = s5;
     if (s5) {
       const lt = t - 60.5;
-      hero.position.set(0, Math.abs(Math.sin(lt * 5)) * 0.08, 12.2 + lt * 0.45);
-      hero.rotation.y = 0;
+      hero.position.set(-0.2, Math.abs(Math.sin(lt * 4.2)) * 0.06, 2.2 + lt * 0.1);
     }
 
-    // Smooth Cinematic Camera Paths
+    // Verified 9:16 Frustum Camera Framing (ZERO Cropping!)
     if (s1) {
       const k = easeOut(t / 16.5);
-      camera.position.set(Math.sin(k * 0.6) * 5.5, 6.2 + k * 4.8, 16.5 + k * 8.5);
-      camera.lookAt(0, 2.4, -1.5);
+      camera.position.set(Math.sin(k * 0.4) * 0.8, 3.8 + k * 0.8, 22.0 + k * 3.5);
+      camera.lookAt(0, 2.2, 0.8);
     } else if (s2) {
       const k = easeOut((t - 16.5) / 17.0);
-      camera.position.set(-4.5 + k * 9.0, 6.5 + k * 5.2, 22.0);
-      camera.lookAt(0, 5.5 + k * 2.5, -5.5);
+      camera.position.set(Math.sin(k * 0.5) * 1.2, 5.2 + k * 1.6, 27.5);
+      camera.lookAt(0, 5.2, 0);
     } else if (s3) {
-      const k = (t - 33.5) / 13.5;
-      if (k < 0.48) {
-        camera.position.set(-14.5 + k * 8, 5.0, 12.5);
-        camera.lookAt(-12.0, 3.0, -3.5);
-      } else {
-        camera.position.set(Math.sin(k * 2) * 1.6, 3.6, 13.2);
-        camera.lookAt(0, 2.2, 2.0);
-      }
+      const k = easeOut((t - 33.5) / 13.5);
+      camera.position.set(Math.sin(k * 0.4) * 0.9, 3.4, 26.8);
+      camera.lookAt(0.35, 2.7, 0);
     } else if (s4) {
       const k = easeOut((t - 47.0) / 13.5);
-      camera.position.set(9.5 - k * 5.5, 11.5 - k * 3.0, 31.0 - k * 4.0);
-      camera.lookAt(0, 3.5, 4.0);
+      camera.position.set(-1.5 + k * 3.0, 4.4, 25.5);
+      camera.lookAt(0, 2.7, 1.5);
     } else {
       const k = easeOut((t - 60.5) / 11.5);
-      camera.position.set(Math.sin(k * 1.2) * 1.6, 3.2 + k * 1.4, 21.5 + k * 4.5);
-      camera.lookAt(0, 2.2, 13.5);
+      camera.position.set(0, 2.1, 10.2 - k * 1.2);
+      camera.lookAt(0, 1.85, 2.0);
     }
 
     renderer.render(scene, camera);
   }, [engine, t]);
 
-  // Dynamic HUD + Clean Telugu-English Captions (zero overlap!)
   const studentCount = Math.min(10000, Math.round(100 + easeOut(t / 11.5) * 9900));
   let shotTitle = "SHOT 1 • 100 → 10,000 STUDENTS";
-  let captionBefore = "Chinna college lo 100 students... sudden ga 10,000 osthe ";
-  let captionHot = "funds levu!";
-  let captionAfter = "";
   let badge = `${studentCount.toLocaleString()} STUDENTS`;
+  let c1 = "Chinna college lo 100 students... sudden ga 10,000 osthe ";
+  let ch = "funds levu!";
+  let c2 = "";
 
   if (t >= 16.5 && t < 33.5) {
     shotTitle = "SHOT 2 • FAIL EVERYONE → SUPPLY FEE";
-    captionBefore = "Toppers tho saha andarni ";
-    captionHot = "fail chesi";
-    captionAfter = "... supply fee tho floors kattandi!";
     badge = "SUPPLY FEE ₹₹₹";
+    c1 = "Toppers tho saha andarni ";
+    ch = "fail chesi";
+    c2 = "... supply fee tho floors kattandi!";
   } else if (t >= 33.5 && t < 47.0) {
-    shotTitle = "SHOT 3 • REVALUATION → LABS & AC CABIN";
-    captionBefore = "Revaluation fee tho labs & library... ";
-    captionHot = "AC matram";
-    captionAfter = " principal cabin ke!";
-    badge = "CLASS 38°C vs CABIN 16°C";
+    shotTitle = "SHOT 3 • 38°C FAN vs 16°C AC CABIN";
+    badge = "REVALUATION → AC ONLY FOR PRINCIPAL";
+    c1 = "Revaluation fee tho labs & library... ";
+    ch = "AC matram";
+    c2 = " principal cabin ke!";
   } else if (t >= 47.0 && t < 60.5) {
     shotTitle = "SHOT 4 • 75% ATTENDANCE → MEGA CAMPUS";
-    captionBefore = "75% attendance fine tho ";
-    captionHot = "auditorium, buses & gate";
-    captionAfter = " kattandi!";
     badge = "CONDONATION FINE";
+    c1 = "75% attendance fine tho ";
+    ch = "bus & mega gate";
+    c2 = " kattandi!";
   } else if (t >= 60.5) {
     shotTitle = "SHOT 5 • TC + 4 PENDING SUPPLIES";
-    captionBefore = "TC teesukuni vellipoyina ";
-    captionHot = "supplies unte";
-    captionAfter = "... perfect university ready!";
     badge = "SUPPLIES: 4 PENDING";
+    c1 = "TC teesukuni vellipoyina ";
+    ch = "supplies unte";
+    c2 = "... perfect university ready!";
   }
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0f172a" }}>
+    <AbsoluteFill style={{ backgroundColor: "#1b2430" }}>
       <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />
 
-      {/* Top Clean HUD (stacked vertically — ZERO overlap) */}
       <div
         style={{
           position: "absolute",
@@ -725,13 +619,12 @@ export const UniversityScene: React.FC = () => {
       >
         <div
           style={{
-            background: "rgba(15, 23, 42, 0.86)",
+            background: "rgba(15, 23, 42, 0.88)",
             color: "#f8fafc",
             padding: "10px 26px",
             borderRadius: 999,
             fontSize: 28,
             fontWeight: 800,
-            letterSpacing: 1,
             border: "2px solid rgba(255,255,255,0.18)",
           }}
         >
@@ -739,11 +632,11 @@ export const UniversityScene: React.FC = () => {
         </div>
         <div
           style={{
-            background: "rgba(15, 23, 42, 0.82)",
+            background: "rgba(15, 23, 42, 0.85)",
             color: "#fde68a",
             padding: "10px 28px",
             borderRadius: 14,
-            fontSize: 34,
+            fontSize: 32,
             fontWeight: 900,
           }}
         >
@@ -756,9 +649,8 @@ export const UniversityScene: React.FC = () => {
               color: "#ffffff",
               padding: "10px 30px",
               borderRadius: 14,
-              fontSize: 36,
+              fontSize: 34,
               fontWeight: 900,
-              boxShadow: "0 10px 24px rgba(0,0,0,0.35)",
             }}
           >
             FUNDS: ₹0 • NO BUDGET
@@ -766,25 +658,24 @@ export const UniversityScene: React.FC = () => {
         )}
       </div>
 
-      {/* Bottom Clean Captions */}
       <div
         style={{
           position: "absolute",
           bottom: 130,
-          left: 60,
-          right: 60,
+          left: 56,
+          right: 56,
           textAlign: "center",
           fontFamily: "system-ui, -apple-system, sans-serif",
           fontSize: 48,
           fontWeight: 800,
           lineHeight: 1.28,
           color: "#ffffff",
-          textShadow: "0 4px 16px rgba(0,0,0,0.85)",
+          textShadow: "0 4px 16px rgba(0,0,0,0.9)",
         }}
       >
-        <span>{captionBefore}</span>
-        <span style={{ color: "#fb923c" }}>{captionHot}</span>
-        <span>{captionAfter}</span>
+        <span>{c1}</span>
+        <span style={{ color: "#fb923c" }}>{ch}</span>
+        <span>{c2}</span>
       </div>
     </AbsoluteFill>
   );

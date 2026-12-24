@@ -1,263 +1,244 @@
 import * as THREE from "three";
 
-// Procedural CanvasTexture PBR set (map + bump) — no external assets.
-function makeCanvas(size = 512): [HTMLCanvasElement, CanvasRenderingContext2D] {
+function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas");
-  c.width = size;
-  c.height = size;
-  const ctx = c.getContext("2d")!;
-  return [c, ctx];
+  c.width = w;
+  c.height = h;
+  return [c, c.getContext("2d")!];
 }
 
-function toTexture(c: HTMLCanvasElement, repeat = 4, srgb = true): THREE.CanvasTexture {
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = THREE.RepeatWrapping;
-  t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(repeat, repeat);
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-
-function noise(ctx: CanvasRenderingContext2D, size: number, count: number, alpha: number, light: boolean) {
-  for (let i = 0; i < count; i++) {
-    const v = light ? 255 : 0;
-    ctx.fillStyle = `rgba(${v},${v},${v},${Math.random() * alpha})`;
-    ctx.fillRect(Math.random() * size, Math.random() * size, 2 + Math.random() * 5, 2 + Math.random() * 5);
-  }
-}
-
-function stucco(): [THREE.CanvasTexture, THREE.CanvasTexture] {
-  const [c, x] = makeCanvas();
-  x.fillStyle = "#e8ddc8";
-  x.fillRect(0, 0, 512, 512);
-  noise(x, 512, 9000, 0.12, false);
-  noise(x, 512, 6000, 0.1, true);
-  const [b, bx] = makeCanvas();
-  bx.fillStyle = "#808080";
-  bx.fillRect(0, 0, 512, 512);
-  noise(bx, 512, 9000, 0.35, false);
-  noise(bx, 512, 6000, 0.3, true);
-  return [toTexture(c, 3), toTexture(b, 3, false)];
-}
-
-function brick(): [THREE.CanvasTexture, THREE.CanvasTexture] {
-  const [c, x] = makeCanvas();
-  const [b, bx] = makeCanvas();
-  x.fillStyle = "#cbb9a0";
-  x.fillRect(0, 0, 512, 512);
-  bx.fillStyle = "#404040";
-  bx.fillRect(0, 0, 512, 512);
-  const bh = 32;
-  const bw = 104;
-  for (let row = 0; row < 512 / bh; row++) {
-    const off = row % 2 ? -bw / 2 : 0;
-    for (let col = -1; col < 6; col++) {
-      const r = 150 + Math.random() * 45;
-      x.fillStyle = `rgb(${r},${62 + Math.random() * 22},${44 + Math.random() * 16})`;
-      x.fillRect(off + col * bw + 3, row * bh + 3, bw - 6, bh - 6);
-      bx.fillStyle = "#b0b0b0";
-      bx.fillRect(off + col * bw + 3, row * bh + 3, bw - 6, bh - 6);
-    }
-  }
-  noise(x, 512, 5000, 0.1, false);
-  return [toTexture(c, 4), toTexture(b, 4, false)];
-}
-
-function asphalt(): [THREE.CanvasTexture, THREE.CanvasTexture] {
-  const [c, x] = makeCanvas();
-  x.fillStyle = "#33373d";
-  x.fillRect(0, 0, 512, 512);
-  noise(x, 512, 14000, 0.16, true);
-  noise(x, 512, 8000, 0.2, false);
-  x.fillStyle = "rgba(245,245,240,0.9)";
-  x.fillRect(246, 20, 20, 150);
-  x.fillRect(246, 340, 20, 150);
-  const [b, bx] = makeCanvas();
-  bx.fillStyle = "#808080";
-  bx.fillRect(0, 0, 512, 512);
-  noise(bx, 512, 12000, 0.3, false);
-  noise(bx, 512, 8000, 0.25, true);
-  return [toTexture(c, 2), toTexture(b, 2, false)];
-}
-
-function grass(): THREE.CanvasTexture {
-  const [c, x] = makeCanvas();
-  x.fillStyle = "#5d8a48";
-  x.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 16000; i++) {
-    const g = 100 + Math.random() * 90;
-    x.strokeStyle = `rgba(${g * 0.55},${g},${g * 0.45},0.7)`;
-    const px = Math.random() * 512;
-    const py = Math.random() * 512;
-    x.beginPath();
-    x.moveTo(px, py);
-    x.lineTo(px + (Math.random() - 0.5) * 4, py - 4 - Math.random() * 6);
-    x.stroke();
-  }
-  return toTexture(c, 18);
-}
-
-function tileRoof(): [THREE.CanvasTexture, THREE.CanvasTexture] {
-  const [c, x] = makeCanvas();
-  const [b, bx] = makeCanvas();
-  x.fillStyle = "#8a3b28";
-  x.fillRect(0, 0, 512, 512);
-  bx.fillStyle = "#606060";
-  bx.fillRect(0, 0, 512, 512);
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const grad = x.createLinearGradient(col * 64, 0, col * 64 + 64, 0);
-      grad.addColorStop(0, "#7a3220");
-      grad.addColorStop(0.5, "#b5563a");
-      grad.addColorStop(1, "#6e2c1c");
-      x.fillStyle = grad;
-      x.fillRect(col * 64 + 2, row * 64 + 2, 60, 60);
-      bx.fillStyle = "#a8a8a8";
-      bx.fillRect(col * 64 + 8, row * 64 + 2, 48, 60);
-    }
-  }
-  return [toTexture(c, 3), toTexture(b, 3, false)];
-}
-
-function wood(): THREE.CanvasTexture {
-  const [c, x] = makeCanvas();
-  x.fillStyle = "#7a5230";
-  x.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 90; i++) {
-    x.strokeStyle = `rgba(${40 + Math.random() * 40},${24 + Math.random() * 26},12,${0.25 + Math.random() * 0.4})`;
-    x.lineWidth = 1 + Math.random() * 3;
-    const y = Math.random() * 512;
-    x.beginPath();
-    x.moveTo(0, y);
-    x.bezierCurveTo(170, y + (Math.random() - 0.5) * 14, 340, y + (Math.random() - 0.5) * 14, 512, y);
-    x.stroke();
-  }
-  return toTexture(c, 1);
-}
-
-function paper(lines: string[], titleColor: string, stamp?: string): THREE.CanvasTexture {
-  const [c, x] = makeCanvas();
-  x.fillStyle = "#f7f3e8";
-  x.fillRect(0, 0, 512, 512);
-  x.strokeStyle = "#c9bfa5";
-  x.lineWidth = 6;
-  x.strokeRect(14, 14, 484, 484);
-  x.fillStyle = titleColor;
-  x.font = "900 64px system-ui, sans-serif";
-  x.textAlign = "center";
-  lines.forEach((line, i) => x.fillText(line, 256, 150 + i * 84));
-  x.strokeStyle = "rgba(90,90,90,0.45)";
-  x.lineWidth = 3;
-  for (let i = 0; i < 4; i++) {
-    x.beginPath();
-    x.moveTo(70, 360 + i * 36);
-    x.lineTo(442, 360 + i * 36);
-    x.stroke();
-  }
-  if (stamp) {
-    x.save();
-    x.translate(360, 400);
-    x.rotate(-0.28);
-    x.strokeStyle = "#b91c1c";
-    x.lineWidth = 6;
-    x.strokeRect(-105, -42, 210, 84);
-    x.fillStyle = "#b91c1c";
-    x.font = "900 54px system-ui, sans-serif";
-    x.fillText(stamp, 0, 20);
-    x.restore();
-  }
-  const t = toTexture(c, 1);
-  t.wrapS = THREE.ClampToEdgeWrapping;
-  t.wrapT = THREE.ClampToEdgeWrapping;
-  return t;
-}
-
-function coin(): THREE.CanvasTexture {
-  const [c, x] = makeCanvas(256);
-  const grad = x.createRadialGradient(108, 96, 10, 128, 128, 126);
-  grad.addColorStop(0, "#ffe98a");
-  grad.addColorStop(0.65, "#e8b93c");
-  grad.addColorStop(1, "#a97a14");
-  x.fillStyle = grad;
-  x.beginPath();
-  x.arc(128, 128, 126, 0, Math.PI * 2);
-  x.fill();
-  x.strokeStyle = "#8a6108";
-  x.lineWidth = 7;
-  x.beginPath();
-  x.arc(128, 128, 104, 0, Math.PI * 2);
-  x.stroke();
-  x.fillStyle = "#7c5606";
-  x.font = "900 104px system-ui, sans-serif";
-  x.textAlign = "center";
-  x.fillText("₹", 128, 166);
-  const t = toTexture(c, 1);
-  t.wrapS = THREE.ClampToEdgeWrapping;
-  t.wrapT = THREE.ClampToEdgeWrapping;
-  return t;
+function finalize(
+  canvas: HTMLCanvasElement,
+  repX = 1,
+  repY = 1,
+  isColor = true
+): THREE.CanvasTexture {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repX, repY);
+  if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 export interface PBRSet {
-  stuccoMap: THREE.CanvasTexture;
-  stuccoBump: THREE.CanvasTexture;
   brickMap: THREE.CanvasTexture;
   brickBump: THREE.CanvasTexture;
-  asphaltMap: THREE.CanvasTexture;
-  asphaltBump: THREE.CanvasTexture;
-  grassMap: THREE.CanvasTexture;
-  tileRoofMap: THREE.CanvasTexture;
-  tileRoofBump: THREE.CanvasTexture;
+  plasterMap: THREE.CanvasTexture;
+  plasterBump: THREE.CanvasTexture;
   woodMap: THREE.CanvasTexture;
+  woodBump: THREE.CanvasTexture;
+  asphaltMap: THREE.CanvasTexture;
+  grassMap: THREE.CanvasTexture;
   failSheetMap: THREE.CanvasTexture;
-  tcCardMap: THREE.CanvasTexture;
   coinMap: THREE.CanvasTexture;
-  signTexture: (text: string, bg: string, fg: string, accent: string) => THREE.CanvasTexture;
+  tcCardMap: THREE.CanvasTexture;
+  boardMap: THREE.CanvasTexture;
+  signTexture: (text: string, bg: string, fg: string, border?: string) => THREE.CanvasTexture;
 }
 
 export function createPBRSet(): PBRSet {
-  const [stuccoMap, stuccoBump] = stucco();
-  const [brickMap, brickBump] = brick();
-  const [asphaltMap, asphaltBump] = asphalt();
-  const [tileRoofMap, tileRoofBump] = tileRoof();
+  // 1. Rich Exposed Red Brick (Split AC Style)
+  const [bc, bctx] = makeCanvas(512, 512);
+  const [bbc, bbctx] = makeCanvas(512, 512);
+  bctx.fillStyle = "#b5aa99";
+  bctx.fillRect(0, 0, 512, 512);
+  bbctx.fillStyle = "#262626";
+  bbctx.fillRect(0, 0, 512, 512);
+  const rows = 14;
+  const cols = 4;
+  const rh = 512 / rows;
+  const cw = 512 / cols;
+  for (let r = 0; r < rows; r++) {
+    const off = r % 2 === 0 ? 0 : cw / 2;
+    for (let c = -1; c <= cols; c++) {
+      const red = 152 + ((r * 19 + c * 31) % 36);
+      const grn = 54 + ((r * 7 + c * 17) % 24);
+      const blu = 38 + ((r * 11 + c * 13) % 16);
+      bctx.fillStyle = `rgb(${red},${grn},${blu})`;
+      bctx.fillRect(c * cw + off + 4, r * rh + 4, cw - 8, rh - 8);
+      // subtle dark bottom shadow per brick
+      bctx.fillStyle = "rgba(35,12,8,0.22)";
+      bctx.fillRect(c * cw + off + 4, r * rh + rh - 9, cw - 8, 5);
+      bbctx.fillStyle = "#e0e0e0";
+      bbctx.fillRect(c * cw + off + 4, r * rh + 4, cw - 8, rh - 8);
+    }
+  }
+
+  // 2. Warm Cream Plaster Wall (AC Interior Wall Feel)
+  const [pc, pctx] = makeCanvas(512, 512);
+  const [pbc, pbctx] = makeCanvas(512, 512);
+  const pg = pctx.createLinearGradient(0, 0, 512, 512);
+  pg.addColorStop(0, "#e5d1b2");
+  pg.addColorStop(0.5, "#d8be98");
+  pg.addColorStop(1, "#c8a97e");
+  pctx.fillStyle = pg;
+  pctx.fillRect(0, 0, 512, 512);
+  pbctx.fillStyle = "#808080";
+  pbctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 6000; i++) {
+    const x = (i * 79) % 512;
+    const y = (i * 193) % 512;
+    pctx.fillStyle = i % 2 === 0 ? "rgba(110,80,45,0.05)" : "rgba(255,248,232,0.06)";
+    pctx.fillRect(x, y, 4, 4);
+    pbctx.fillStyle = i % 2 === 0 ? "rgba(50,50,50,0.2)" : "rgba(215,215,215,0.2)";
+    pbctx.fillRect(x, y, 3, 3);
+  }
+
+  // 3. Warm Wood Planks (AC Room Floor Style)
+  const [wc, wctx] = makeCanvas(512, 512);
+  const [wbc, wbctx] = makeCanvas(512, 512);
+  wctx.fillStyle = "#8a5a36";
+  wctx.fillRect(0, 0, 512, 512);
+  wbctx.fillStyle = "#a0a0a0";
+  wbctx.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 10; r++) {
+    const y = (r * 512) / 10;
+    const shade = (r * 17) % 24;
+    wctx.fillStyle = `rgb(${138 - shade},${88 - shade * 0.6},${52 - shade * 0.3})`;
+    wctx.fillRect(0, y + 2, 512, 47);
+    wctx.fillStyle = "#482b16";
+    wctx.fillRect(0, y, 512, 3);
+    wbctx.fillStyle = "#303030";
+    wbctx.fillRect(0, y, 512, 3);
+    for (let g = 0; g < 18; g++) {
+      wctx.fillStyle = "rgba(60,32,12,0.1)";
+      wctx.fillRect(0, y + 6 + g * 2.2, 512, 1);
+    }
+  }
+
+  // 4. Dark Asphalt
+  const [ac, actx] = makeCanvas(512, 512);
+  actx.fillStyle = "#2b2f36";
+  actx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 6000; i++) {
+    const v = 35 + (i % 34);
+    actx.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
+    actx.fillRect((i * 97) % 512, (i * 151) % 512, 2, 2);
+  }
+  actx.fillStyle = "#dcd5c5";
+  actx.fillRect(20, 248, 120, 16);
+  actx.fillRect(280, 248, 120, 16);
+
+  // 5. Lush Turf
+  const [gc, gctx] = makeCanvas(512, 512);
+  gctx.fillStyle = "#3e5f36";
+  gctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 5000; i++) {
+    gctx.fillStyle = i % 3 === 0 ? "rgba(95,135,70,0.35)" : "rgba(32,54,28,0.35)";
+    gctx.fillRect((i * 61) % 512, (i * 139) % 512, 2, 5);
+  }
+
+  // 6. Crisp FAIL! Exam Sheet
+  const [fc, fctx] = makeCanvas(256, 320);
+  fctx.fillStyle = "#fbf7ef";
+  fctx.fillRect(0, 0, 256, 320);
+  fctx.strokeStyle = "#d4cbb8";
+  fctx.lineWidth = 6;
+  fctx.strokeRect(8, 8, 240, 304);
+  fctx.fillStyle = "#1f2937";
+  fctx.font = "bold 20px sans-serif";
+  fctx.textAlign = "center";
+  fctx.fillText("SEMESTER EXAM", 128, 48);
+  fctx.fillStyle = "#9ca3af";
+  for (let i = 0; i < 6; i++) fctx.fillRect(28, 72 + i * 24, 200, 6);
+  fctx.save();
+  fctx.translate(128, 224);
+  fctx.rotate(-0.18);
+  fctx.strokeStyle = "#b91c1c";
+  fctx.lineWidth = 9;
+  fctx.strokeRect(-82, -34, 164, 68);
+  fctx.fillStyle = "#b91c1c";
+  fctx.font = "900 46px sans-serif";
+  fctx.fillText("FAIL!", 0, 16);
+  fctx.restore();
+
+  // 7. Gold Coin
+  const [cc, cctx] = makeCanvas(256, 256);
+  const cg = cctx.createRadialGradient(86, 78, 12, 128, 128, 124);
+  cg.addColorStop(0, "#fff2ad");
+  cg.addColorStop(0.5, "#dfa524");
+  cg.addColorStop(1, "#8c5c0e");
+  cctx.fillStyle = cg;
+  cctx.fillRect(0, 0, 256, 256);
+  cctx.strokeStyle = "#ffe58a";
+  cctx.lineWidth = 10;
+  cctx.beginPath();
+  cctx.arc(128, 128, 108, 0, Math.PI * 2);
+  cctx.stroke();
+  cctx.fillStyle = "#5c3905";
+  cctx.font = "bold 124px sans-serif";
+  cctx.textAlign = "center";
+  cctx.textBaseline = "middle";
+  cctx.fillText("₹", 128, 134);
+
+  // 8. Crisp Transfer Certificate
+  const [tcc, tcctx] = makeCanvas(320, 420);
+  tcctx.fillStyle = "#fffdf7";
+  tcctx.fillRect(0, 0, 320, 420);
+  tcctx.strokeStyle = "#1b365d";
+  tcctx.lineWidth = 12;
+  tcctx.strokeRect(10, 10, 300, 400);
+  tcctx.fillStyle = "#1b365d";
+  tcctx.fillRect(10, 10, 300, 74);
+  tcctx.fillStyle = "#ffffff";
+  tcctx.font = "bold 28px sans-serif";
+  tcctx.textAlign = "center";
+  tcctx.fillText("UNIVERSITY", 160, 56);
+  tcctx.fillStyle = "#b91c1c";
+  tcctx.font = "900 94px sans-serif";
+  tcctx.fillText("TC", 160, 200);
+  tcctx.fillStyle = "#1f2937";
+  tcctx.font = "bold 22px sans-serif";
+  tcctx.fillText("TRANSFER CERT.", 160, 258);
+  tcctx.fillStyle = "#b91c1c";
+  tcctx.font = "900 22px sans-serif";
+  tcctx.fillText("4 SUPPLIES PENDING", 160, 322);
+
+  // 9. Classroom Chalkboard
+  const [chc, chctx] = makeCanvas(512, 256);
+  chctx.fillStyle = "#203a2e";
+  chctx.fillRect(0, 0, 512, 256);
+  chctx.strokeStyle = "#6b4423";
+  chctx.lineWidth = 18;
+  chctx.strokeRect(0, 0, 512, 256);
+  chctx.fillStyle = "rgba(255,255,255,0.75)";
+  chctx.font = "bold 36px sans-serif";
+  chctx.textAlign = "center";
+  chctx.fillText("ATTENDANCE: 75%!", 256, 110);
+  chctx.font = "28px sans-serif";
+  chctx.fillText("NO AC • FAN ONLY", 256, 168);
+
+  const signTexture = (text: string, bg: string, fg: string, border = "#e0a92b") => {
+    const [cv, cx] = makeCanvas(512, 112);
+    cx.fillStyle = bg;
+    cx.fillRect(0, 0, 512, 112);
+    cx.strokeStyle = border;
+    cx.lineWidth = 8;
+    cx.strokeRect(4, 4, 504, 104);
+    cx.fillStyle = fg;
+    cx.font = "900 40px sans-serif";
+    cx.textAlign = "center";
+    cx.textBaseline = "middle";
+    cx.fillText(text, 256, 58);
+    return finalize(cv, 1, 1, true);
+  };
+
   return {
-    stuccoMap,
-    stuccoBump,
-    brickMap,
-    brickBump,
-    asphaltMap,
-    asphaltBump,
-    grassMap: grass(),
-    tileRoofMap,
-    tileRoofBump,
-    woodMap: wood(),
-    failSheetMap: paper(["EXAM", "RESULT"], "#1e293b", "FAIL"),
-    tcCardMap: paper(["TRANSFER", "CERTIFICATE"], "#14532d", "TC"),
-    coinMap: coin(),
-    signTexture: (text, bg, fg, accent) => {
-      const c = document.createElement("canvas");
-      c.width = 1024;
-      c.height = 256;
-      const x = c.getContext("2d")!;
-      x.fillStyle = bg;
-      x.fillRect(0, 0, 1024, 256);
-      x.strokeStyle = accent;
-      x.lineWidth = 10;
-      x.strokeRect(16, 16, 992, 224);
-      x.fillStyle = fg;
-      x.textAlign = "center";
-      x.textBaseline = "middle";
-      let size = 96;
-      x.font = `900 ${size}px system-ui, sans-serif`;
-      while (x.measureText(text).width > 920 && size > 30) {
-        size -= 6;
-        x.font = `900 ${size}px system-ui, sans-serif`;
-      }
-      x.fillText(text, 512, 132);
-      const t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8;
-      return t;
-    },
+    brickMap: finalize(bc, 1, 1.8, true),
+    brickBump: finalize(bbc, 1, 1.8, false),
+    plasterMap: finalize(pc, 1, 1, true),
+    plasterBump: finalize(pbc, 1, 1, false),
+    woodMap: finalize(wc, 2, 1, true),
+    woodBump: finalize(wbc, 2, 1, false),
+    asphaltMap: finalize(ac, 3, 1, true),
+    grassMap: finalize(gc, 4, 4, true),
+    failSheetMap: finalize(fc, 1, 1, true),
+    coinMap: finalize(cc, 1, 1, true),
+    tcCardMap: finalize(tcc, 1, 1, true),
+    boardMap: finalize(chc, 1, 1, true),
+    signTexture,
   };
 }
