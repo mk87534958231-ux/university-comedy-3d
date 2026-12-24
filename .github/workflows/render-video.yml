@@ -1,0 +1,28 @@
+name: Render 3D Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chrome dependencies
+        run: npx remotion browser ensure
+      - name: Render video
+        run: npx remotion render src/index.ts UniversityComedy out/university_realistic.mp4 --concurrency=4 --gl=angle --jpeg-quality=85
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: university-realistic-video
+          path: out/university_realistic.mp4
+          if-no-files-found: error
